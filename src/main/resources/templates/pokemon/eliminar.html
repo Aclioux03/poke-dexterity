@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Eliminar ' + ${pokemon.nombre})}"></head>
+<body th:attr="data-region=${tema}">
+<header th:replace="~{fragments/layout :: encabezado}"></header>
+
+<main id="contenido" class="contenedor" th:with="p=${pokemon}">
+    <h1>Confirmar eliminación</h1>
+
+    <section class="panel confirmacion">
+        <img th:replace="~{fragments/pokemon :: imagen(${p.urlImagen}, ${p.nombre})}">
+        <div>
+            <p class="pregunta">
+                ¿Seguro que desea eliminar a <strong th:text="${p.nombre}">Pikachu</strong>
+                (<span th:replace="~{fragments/pokemon :: numero(${p.numeroNacional})}"></span>)?
+            </p>
+            <p>
+                Se borrarán también sus tipos, regiones (<span th:text="${p.regiones.size()}">8</span>),
+                habilidades, ataques (<span th:text="${p.ataques.size()}">20</span>) y evoluciones.
+                El borrado queda registrado en la auditoría y no se puede deshacer desde la aplicación.
+            </p>
+        </div>
+    </section>
+
+    <!-- El borrado se envía por POST, nunca por un enlace GET -->
+    <form method="post" th:action="@{/pokemon/{id}/eliminar(id=${p.idPokemon})}" class="formulario">
+        <div class="campo" th:classappend="${errorUsuario != null} ? 'con-error'">
+            <label for="usuario">¿Quién elimina? * <small>(queda en la auditoría)</small></label>
+            <input id="usuario" name="usuario" type="text" maxlength="60" required autofocus
+                   th:value="${param.usuario}">
+            <p class="error-campo" th:if="${errorUsuario}" th:text="${errorUsuario}">Error</p>
+        </div>
+        <div class="acciones">
+            <button type="submit" class="boton boton-peligro" th:text="'Sí, eliminar a ' + ${p.nombre}">Sí, eliminar</button>
+            <a class="boton boton-secundario" th:href="@{/pokemon/{id}(id=${p.idPokemon})}">Cancelar</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

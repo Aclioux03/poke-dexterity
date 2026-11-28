@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Auditoría')}"></head>
+<body th:attr="data-region=${tema}">
+<header th:replace="~{fragments/layout :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <h1>Auditoría de borrados</h1>
+    <p>Registros que escribe el trigger <code>trg_auditar_borrado_pokemon</code> de PostgreSQL al borrar un Pokémon.
+       <strong>Usuario de la app</strong> es quien confirmó el borrado; <strong>cuenta de BD</strong> es la cuenta JDBC
+       con la que se ejecutó el DELETE (<code>pokedex_app</code> desde la aplicación, <code>postgres</code> desde pgAdmin).</p>
+
+    <p th:if="${registros.isEmpty()}" class="vacio">Todavía no se ha borrado ningún Pokémon.</p>
+
+    <div class="tabla-desplazable" th:unless="${registros.isEmpty()}">
+        <table>
+            <thead>
+            <tr>
+                <th scope="col">Fecha</th><th scope="col">Pokémon</th><th scope="col">Tipos</th>
+                <th scope="col">Regiones</th><th scope="col">Usuario de la app</th><th scope="col">Cuenta de BD</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${registros}">
+                <td th:text="${#temporals.format(r.fecha, 'yyyy-MM-dd HH:mm:ss')}">2026-11-28 01:00</td>
+                <td><span th:text="${r.nombre}">Pikachu</span>
+                    <small th:if="${r.numeroNacional != null}" th:text="'#' + ${r.numeroNacional}">#25</small></td>
+                <td th:text="${r.tipos}">Eléctrico</td>
+                <td th:text="${r.regiones}">Kanto</td>
+                <td th:text="${r.usuarioApp} ?: '—'">Jose</td>
+                <td th:text="${r.usuarioBd}">pokedex_app</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -1,19 +1,44 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Fragmentos comunes a todas las páginas.
+  Cada página pone en <body> el atributo data-region="${tema}" (kanto, johto, ...
+  o general): las variables CSS de app.css cambian la paleta y el motivo visual.
+-->
 <head th:fragment="head(titulo)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${titulo} + ' · PokeDexterity'">PokeDexterity</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 
 <header th:fragment="encabezado" class="encabezado">
-    <a th:href="@{/}" class="marca">PokeDexterity</a>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <div class="encabezado-interno">
+        <a th:href="@{/pokemon}" class="marca">PokeDexterity</a>
+        <span class="tema-actual" th:if="${tema != null and tema != 'general'}"
+              th:text="'Región: ' + ${#strings.capitalize(tema)}">Región: Kanto</span>
+        <nav aria-label="Principal">
+            <ul class="menu">
+                <li><a th:href="@{/pokemon}">Pokédex</a></li>
+                <li><a th:href="@{/pokemon/coincidencias}">Coincidencias</a></li>
+                <li><a th:href="@{/pokemon/nuevo}">Nuevo Pokémon</a></li>
+                <li><a th:href="@{/auditoria}">Auditoría</a></li>
+            </ul>
+        </nav>
+    </div>
 </header>
 
+<div th:fragment="mensajes">
+    <p class="aviso aviso-ok" role="status" th:if="${mensaje}" th:text="${mensaje}">Mensaje</p>
+</div>
+
 <footer th:fragment="pie" class="pie">
-    Proyecto final · Bases de Datos I · Universidad El Bosque
+    Proyecto final · Bases de Datos I · Universidad El Bosque ·
+    <a th:href="@{/estado}">Estado de la conexión</a> ·
+    Imágenes: <a href="https://github.com/PokeAPI/sprites">PokéAPI</a>
 </footer>
 
 </body>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pokemon.nombre})}"></head>
+<body th:attr="data-region=${tema}">
+<header th:replace="~{fragments/layout :: encabezado}"></header>
+
+<main id="contenido" class="contenedor" th:with="p=${pokemon}">
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <p><a th:href="@{/pokemon(region=${regionTema})}">← Volver a la Pokédex</a></p>
+
+    <section class="ficha">
+        <img th:replace="~{fragments/pokemon :: imagen(${p.urlImagen}, ${p.nombre})}">
+        <div>
+            <span th:replace="~{fragments/pokemon :: numero(${p.numeroNacional})}"></span>
+            <h1 th:text="${p.nombre}">Pikachu</h1>
+            <div class="tipos">
+                <th:block th:each="t : ${p.tipos}">
+                    <span th:replace="~{fragments/pokemon :: tipo(${t.slug}, ${t.nombre})}"></span>
+                </th:block>
+            </div>
+            <p class="insignia" th:if="${p.esLegendario}">Legendario</p>
+            <p class="insignia" th:if="${p.esMitico}">Mítico</p>
+        </div>
+        <div class="acciones">
+            <a class="boton" th:href="@{/pokemon/{id}/editar(id=${p.idPokemon})}">Editar</a>
+            <a class="boton boton-peligro" th:href="@{/pokemon/{id}/eliminar(id=${p.idPokemon})}">Eliminar</a>
+        </div>
+    </section>
+
+    <p class="descripcion" th:text="${p.descripcion} ?: 'Descripción no disponible.'">Descripción</p>
+
+    <div class="columnas">
+        <section class="panel">
+            <h2>Datos</h2>
+            <dl>
+                <dt>Altura</dt><dd th:text="${p.alturaM} + ' m'">0.4 m</dd>
+                <dt>Peso</dt><dd th:text="${p.pesoKg} + ' kg'">6.0 kg</dd>
+                <dt>Género posible</dt>
+                <dd><span th:text="${p.genero}">Ambos</span> — <span th:text="${p.generoDescripcion}">Puede ser macho o hembra</span></dd>
+                <dt>Región de origen</dt><dd th:text="${p.regionOrigen}">Kanto</dd>
+            </dl>
+        </section>
+
+        <section class="panel">
+            <h2>Regiones donde aparece</h2>
+            <table>
+                <thead><tr><th scope="col">Región</th><th scope="col">N.º regional</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${p.regiones}">
+                    <td><a th:href="@{/pokemon(region=${r.slug})}" th:text="${r.nombre}">Kanto</a></td>
+                    <td th:text="${r.numeroRegional} ?: '—'">25</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="panel">
+            <h2>Habilidades</h2>
+            <ul class="lista-simple">
+                <li th:each="h : ${p.habilidades}">
+                    <strong th:text="${h.nombre}">Electricidad Estática</strong>
+                    <em th:if="${h.oculta}">(oculta)</em>
+                    <br><small th:text="${h.descripcion}">Descripción</small>
+                </li>
+            </ul>
+        </section>
+    </div>
+
+    <section class="panel">
+        <h2>Evoluciones</h2>
+        <p th:if="${p.evoluciones.size() <= 1}">Este Pokémon no evoluciona ni proviene de una evolución.</p>
+        <ol class="evoluciones" th:if="${p.evoluciones.size() > 1}">
+            <li th:each="e : ${p.evoluciones}" th:classappend="${e.idPokemon == p.idPokemon} ? 'actual'">
+                <span class="etapa" th:text="'Etapa ' + ${e.etapa}">Etapa 1</span>
+                <a th:href="@{/pokemon/{id}(id=${e.idPokemon}, region=${regionTema})}" th:text="${e.nombre}">Pichu</a>
+                <small th:if="${e.metodo != null}">
+                    <span th:text="${e.metodo}">Subir de nivel</span><th:block th:if="${e.nivel != null}"> · nivel <span th:text="${e.nivel}">16</span></th:block><th:block th:if="${e.detalle != null}"> · <span th:text="${e.detalle}">Piedra Trueno</span></th:block>
+                </small>
+            </li>
+        </ol>
+    </section>
+
+    <section class="panel">
+        <h2>Ataques que aprende por nivel <small th:text="'(' + ${p.ataques.size()} + ')'">(20)</small></h2>
+        <div class="tabla-desplazable">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">Nivel</th><th scope="col">Ataque</th><th scope="col">Tipo</th>
+                    <th scope="col">Categoría</th><th scope="col">Poder</th><th scope="col">Precisión</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${p.ataques}">
+                    <td th:text="${a.nivelTexto}">1</td>
+                    <td th:text="${a.ataque}">Impactrueno</td>
+                    <td><span th:replace="~{fragments/pokemon :: tipo(${a.tipoSlug}, ${a.tipo})}"></span></td>
+                    <td th:text="${a.categoria}">Especial</td>
+                    <td th:text="${a.poder} ?: '—'">40</td>
+                    <td th:text="${a.precision} ?: '—'">100</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

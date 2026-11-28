@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Imagen no disponible">
+  <circle cx="32" cy="32" r="28" fill="#eceff1" stroke="#90a4ae" stroke-width="3"/>
+  <path d="M4 32h20M40 32h20" stroke="#90a4ae" stroke-width="3"/>
+  <circle cx="32" cy="32" r="8" fill="#ffffff" stroke="#90a4ae" stroke-width="3"/>
+  <text x="32" y="56" font-family="sans-serif" font-size="9" text-anchor="middle" fill="#607d8b">?</text>
+</svg>

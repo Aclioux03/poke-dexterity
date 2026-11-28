@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Imagen de 64×64 con respaldo propio si la URL es NULL o no carga -->
+<img th:fragment="imagen(url, nombre)" class="sprite" width="64" height="64" loading="lazy"
+     th:src="${url != null ? url : '/img/sin-imagen.svg'}" th:alt="${nombre}"
+     onerror="this.onerror=null; this.src='/img/sin-imagen.svg'">
+
+<!-- Etiqueta de tipo: color + texto (no se depende solo del color) -->
+<span th:fragment="tipo(slug, nombre)" class="tipo" th:classappend="'tipo-' + ${slug}"
+      th:text="${nombre}">Fuego</span>
+
+<!-- Número nacional con 4 dígitos: #0025 -->
+<span th:fragment="numero(n)" class="numero" th:text="'#' + ${#numbers.formatInteger(n, 4)}">#0001</span>
+
+<!--
+  Tarjeta del listado.
+  regionTema: slug de la región que se está viendo (o null). Se pasa al detalle
+  para conservar el tema; si no hay una sola región, se muestran sus nombres.
+-->
+<article th:fragment="tarjeta(p, regionTema)" class="tarjeta">
+    <a class="tarjeta-enlace" th:href="@{/pokemon/{id}(id=${p.idPokemon}, region=${regionTema})}">
+        <img th:replace="~{fragments/pokemon :: imagen(${p.urlImagen}, ${p.nombre})}">
+        <span th:replace="~{fragments/pokemon :: numero(${p.numeroNacional})}"></span>
+        <h3 class="tarjeta-nombre" th:text="${p.nombre}">Pikachu</h3>
+    </a>
+    <div class="tipos">
+        <th:block th:each="t, i : ${p.listaTiposSlug()}">
+            <span th:replace="~{fragments/pokemon :: tipo(${t}, ${p.listaTipos()[i.index]})}"></span>
+        </th:block>
+    </div>
+    <p class="tarjeta-regiones" th:if="${regionTema == null}">
+        <span class="visualmente-oculto">Regiones:</span>
+        <span th:text="${p.regiones}">Kanto, Johto</span>
+    </p>
+    <p class="insignia" th:if="${p.esLegendario}">Legendario</p>
+    <p class="insignia" th:if="${p.esMitico}">Mítico</p>
+</article>
+
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Coincidencias entre regiones')}"></head>
+<body th:attr="data-region=${tema}">
+<header th:replace="~{fragments/layout :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <h1>Coincidencias entre dos regiones</h1>
+    <p>Pokémon que aparecen en <strong>las dos</strong> regiones a la vez (consulta con <code>INTERSECT</code>).
+       Es distinto del filtro de la Pokédex, que muestra los de <em>cualquiera</em> de las regiones elegidas.</p>
+
+    <form class="filtros" th:action="@{/pokemon/coincidencias}" method="get">
+        <div class="campo">
+            <label for="region1">Región 1</label>
+            <select id="region1" name="region1" required>
+                <option value="">Seleccione…</option>
+                <option th:each="r : ${regiones}" th:value="${r.slug}" th:text="${r.nombre}"
+                        th:selected="${r.slug == region1}">Kanto</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label for="region2">Región 2</label>
+            <select id="region2" name="region2" required>
+                <option value="">Seleccione…</option>
+                <option th:each="r : ${regiones}" th:value="${r.slug}" th:text="${r.nombre}"
+                        th:selected="${r.slug == region2}">Johto</option>
+            </select>
+        </div>
+        <div class="acciones"><button type="submit" class="boton">Comparar</button></div>
+    </form>
+
+    <th:block th:if="${resultados != null}">
+        <p class="resumen-resultados" role="status">
+            <strong th:text="${resultados.size()}">100</strong> Pokémon en ambas regiones.
+        </p>
+        <section class="rejilla" aria-label="Resultados">
+            <th:block th:each="p : ${resultados}">
+                <article th:replace="~{fragments/pokemon :: tarjeta(${p}, null)}"></article>
+            </th:block>
+        </section>
+    </th:block>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

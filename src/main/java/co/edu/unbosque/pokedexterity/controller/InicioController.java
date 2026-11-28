@@ -6,9 +6,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
- * Fase 0: página de inicio que demuestra el flujo completo
+ * Página de inicio (redirige al listado) y página técnica de estado de la
+ * conexión, que demuestra el flujo completo:
  * Navegador → controlador → servicio → repositorio JDBC → PostgreSQL → vista Thymeleaf.
- * En la Fase 2 esta ruta pasará a mostrar el listado de Pokémon.
  */
 @Controller
 public class InicioController {
@@ -20,8 +20,14 @@ public class InicioController {
     }
 
     @GetMapping("/")
-    public String inicio(Model model) {
+    public String inicio() {
+        return "redirect:/pokemon";
+    }
+
+    @GetMapping("/estado")
+    public String estado(Model model) {
         model.addAttribute("estado", sistemaService.verificarConexion());
-        return "inicio";
+        model.addAttribute("tema", "general");
+        return "estado";
     }
 }

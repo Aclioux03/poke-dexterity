@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
-<body data-region="general">
+<head th:replace="~{fragments/layout :: head('Estado de la conexión')}"></head>
+<body th:attr="data-region=${tema}">
 <header th:replace="~{fragments/layout :: encabezado}"></header>
 
-<main class="contenedor">
+<main id="contenido" class="contenedor">
     <h1>Estado de la conexión</h1>
 
     <section th:if="${estado.conectado}" class="aviso aviso-ok" role="status">
