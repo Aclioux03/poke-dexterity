@@ -273,3 +273,18 @@ FROM pokemon p
 JOIN region r ON r.id_region = p.id_region_origen
 WHERE p.es_legendario
 ORDER BY r.generacion, n;
+
+
+-- ---------------------------------------------------------------------
+-- Consulta adicional · Pokémon originarios de una región
+-- Pregunta: ¿qué Pokémon se introdujeron en Johto (son propios de esa
+-- región), aunque también aparezcan en la Pokédex de otras?
+-- Dónde se usa: filtro "Originarios de" del listado (/pokemon?origen=johto).
+-- Técnica: subconsulta escalar en WHERE sobre la FK id_region_origen.
+-- Justificación: "aparece en" (pokemon_region, N:M) y "es originario de"
+-- (pokemon.id_region_origen, 1:N) son relaciones distintas del modelo.
+-- ---------------------------------------------------------------------
+SELECT p.numero_nacional, p.nombre
+FROM pokemon p
+WHERE p.id_region_origen = (SELECT r.id_region FROM region r WHERE r.slug = 'johto')   -- en la app: :origen
+ORDER BY p.numero_nacional;

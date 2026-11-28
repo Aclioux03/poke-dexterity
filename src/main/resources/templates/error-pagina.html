@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body th:attr="data-region=${tema}">
+<header th:replace="~{fragments/layout :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <h1 th:text="${titulo}">No encontrado</h1>
+    <p class="aviso aviso-error" role="alert" th:text="${mensaje}">Mensaje</p>
+    <p><a th:href="@{/pokemon}">← Volver a la Pokédex</a></p>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

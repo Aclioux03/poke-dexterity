@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${idPokemon == null} ? 'Nuevo Pokémon' : 'Editar Pokémon')}"></head>
+<body th:attr="data-region=${tema}">
+<header th:replace="~{fragments/layout :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <h1 th:text="${idPokemon == null} ? 'Nuevo Pokémon' : 'Editar ' + ${form.nombre}">Nuevo Pokémon</h1>
+
+    <!-- Crear: POST /pokemon · Editar: POST /pokemon/{id} -->
+    <form class="formulario" method="post" th:object="${form}" novalidate
+          th:action="${idPokemon == null} ? @{/pokemon} : @{/pokemon/{id}(id=${idPokemon})}">
+
+        <div class="aviso aviso-error" role="alert" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error</p>
+        </div>
+        <p class="aviso aviso-error" role="alert" th:if="${#fields.hasErrors('*')}">
+            Revise los campos marcados.
+        </p>
+
+        <div class="fila-campos">
+            <div class="campo" th:classappend="${#fields.hasErrors('numeroNacional')} ? 'con-error'">
+                <label for="numeroNacional">Número nacional *</label>
+                <input id="numeroNacional" type="number" min="1" th:field="*{numeroNacional}"
+                       th:attr="aria-describedby=${#fields.hasErrors('numeroNacional')} ? 'err-numero'">
+                <p id="err-numero" class="error-campo" th:errors="*{numeroNacional}">Error</p>
+            </div>
+            <div class="campo" th:classappend="${#fields.hasErrors('nombre')} ? 'con-error'">
+                <label for="nombre">Nombre *</label>
+                <input id="nombre" type="text" maxlength="40" th:field="*{nombre}"
+                       th:attr="aria-describedby=${#fields.hasErrors('nombre')} ? 'err-nombre'">
+                <p id="err-nombre" class="error-campo" th:errors="*{nombre}">Error</p>
+            </div>
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo" th:classappend="${#fields.hasErrors('alturaM')} ? 'con-error'">
+                <label for="alturaM">Altura (m) *</label>
+                <input id="alturaM" type="number" step="0.1" min="0.1" th:field="*{alturaM}">
+                <p class="error-campo" th:errors="*{alturaM}">Error</p>
+            </div>
+            <div class="campo" th:classappend="${#fields.hasErrors('pesoKg')} ? 'con-error'">
+                <label for="pesoKg">Peso (kg) *</label>
+                <input id="pesoKg" type="number" step="0.1" min="0.1" th:field="*{pesoKg}">
+                <p class="error-campo" th:errors="*{pesoKg}">Error</p>
+            </div>
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo" th:classappend="${#fields.hasErrors('idTipo1')} ? 'con-error'">
+                <label for="idTipo1">Tipo principal *</label>
+                <select id="idTipo1" th:field="*{idTipo1}">
+                    <option value="">Seleccione…</option>
+                    <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}">Fuego</option>
+                </select>
+                <p class="error-campo" th:errors="*{idTipo1}">Error</p>
+            </div>
+            <div class="campo" th:classappend="${#fields.hasErrors('idTipo2')} ? 'con-error'">
+                <label for="idTipo2">Tipo secundario</label>
+                <select id="idTipo2" th:field="*{idTipo2}">
+                    <option value="">Ninguno</option>
+                    <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}">Volador</option>
+                </select>
+                <p class="error-campo" th:errors="*{idTipo2}">Error</p>
+            </div>
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo" th:classappend="${#fields.hasErrors('idGenero')} ? 'con-error'">
+                <label for="idGenero">Género posible *</label>
+                <select id="idGenero" th:field="*{idGenero}">
+                    <option value="">Seleccione…</option>
+                    <option th:each="g : ${generos}" th:value="${g.id}" th:text="${g.nombre}">Ambos</option>
+                </select>
+                <p class="error-campo" th:errors="*{idGenero}">Error</p>
+            </div>
+            <div class="campo" th:classappend="${#fields.hasErrors('idRegionOrigen')} ? 'con-error'">
+                <label for="idRegionOrigen">Región de origen *</label>
+                <select id="idRegionOrigen" th:field="*{idRegionOrigen}">
+                    <option value="">Seleccione…</option>
+                    <option th:each="r : ${regiones}" th:value="${r.id}" th:text="${r.nombre}">Kanto</option>
+                </select>
+                <p class="error-campo" th:errors="*{idRegionOrigen}">Error</p>
+            </div>
+        </div>
+
+        <fieldset class="campo" th:classappend="${#fields.hasErrors('regiones')} ? 'con-error'">
+            <legend>Regiones donde aparece *</legend>
+            <label th:each="r : ${regiones}" class="opcion-region">
+                <input type="checkbox" th:field="*{regiones}" th:value="${r.id}">
+                <span th:text="${r.nombre}">Kanto</span>
+            </label>
+            <p class="error-campo" th:errors="*{regiones}">Error</p>
+        </fieldset>
+
+        <div class="campo" th:classappend="${#fields.hasErrors('urlImagen')} ? 'con-error'">
+            <label for="urlImagen">URL de la imagen <small>(opcional; se muestra a 64×64)</small></label>
+            <input id="urlImagen" type="url" maxlength="255" th:field="*{urlImagen}" placeholder="https://…">
+            <p class="error-campo" th:errors="*{urlImagen}">Error</p>
+        </div>
+
+        <div class="campo" th:classappend="${#fields.hasErrors('descripcion')} ? 'con-error'">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" rows="3" maxlength="1000" th:field="*{descripcion}"></textarea>
+            <p class="error-campo" th:errors="*{descripcion}">Error</p>
+        </div>
+
+        <div class="acciones">
+            <button type="submit" class="boton">Guardar</button>
+            <a class="boton boton-secundario"
+               th:href="${idPokemon == null} ? @{/pokemon} : @{/pokemon/{id}(id=${idPokemon})}">Cancelar</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

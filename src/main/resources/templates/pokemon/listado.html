@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pokédex')}"></head>
+<body th:attr="data-region=${tema}">
+<header th:replace="~{fragments/layout :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <h1 th:if="${filtro.origenSeleccionado() != null}"
+        th:text="'Pokémon originarios de ' + ${#strings.capitalize(filtro.origenSeleccionado())}">Pokémon originarios de Kanto</h1>
+    <h1 th:if="${filtro.origenSeleccionado() == null}"
+        th:text="${regionTema != null} ? 'Pokédex de ' + ${#strings.capitalize(regionTema)} : 'Pokédex'">Pokédex</h1>
+
+    <!-- Filtros: formulario GET, así quedan en la URL y se pueden compartir -->
+    <form class="filtros" th:action="@{/pokemon}" method="get" th:object="${filtro}" role="search">
+        <div class="campo">
+            <label for="q">Nombre</label>
+            <input id="q" type="search" th:field="*{q}" placeholder="Empieza por… (pika)" autocomplete="off">
+        </div>
+
+        <fieldset class="campo campo-regiones">
+            <legend>Regiones <small>(una o varias)</small></legend>
+            <label th:each="r : ${regiones}" class="opcion-region">
+                <input type="checkbox" name="region" th:value="${r.slug}"
+                       th:checked="${filtro.regionesSeleccionadas().contains(r.slug)}">
+                <span th:text="${r.nombre}">Kanto</span>
+            </label>
+        </fieldset>
+
+        <div class="campo">
+            <label for="origen">Originarios de</label>
+            <select id="origen" th:field="*{origen}" aria-describedby="ayuda-origen">
+                <option value="">Cualquier región</option>
+                <option th:each="r : ${regiones}" th:value="${r.slug}" th:text="${r.nombre}">Kanto</option>
+            </select>
+            <small id="ayuda-origen" class="ayuda">Solo los introducidos en esa región</small>
+        </div>
+
+        <div class="campo">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" th:field="*{tipo}">
+                <option value="">Todos</option>
+                <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}">Fuego</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="genero">Género</label>
+            <select id="genero" th:field="*{genero}">
+                <option value="">Todos</option>
+                <option th:each="g : ${generos}" th:value="${g.id}" th:text="${g.nombre}">Ambos</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="ataque">Aprende el ataque</label>
+            <select id="ataque" th:field="*{ataque}">
+                <option value="">Cualquiera</option>
+                <option th:each="a : ${ataques}" th:value="${a.id}" th:text="${a.nombre}">Placaje</option>
+            </select>
+        </div>
+
+        <div class="acciones">
+            <button type="submit" class="boton">Buscar</button>
+            <a th:href="@{/pokemon}" class="boton boton-secundario" th:if="${filtro.hayFiltros()}">Limpiar filtros</a>
+        </div>
+    </form>
+
+    <p class="resumen-resultados" role="status">
+        <strong th:text="${pagina.total}">1025</strong>
+        <span th:text="${pagina.total == 1} ? 'Pokémon encontrado' : 'Pokémon encontrados'">Pokémon encontrados</span>
+        <th:block th:if="${filtro.origenSeleccionado() != null}">
+            originarios de <span th:text="${#strings.capitalize(filtro.origenSeleccionado())}">Kanto</span>
+        </th:block>
+        <th:block th:if="${filtro.regionesSeleccionadas().size() > 1}">
+            en cualquiera de: <span th:text="${#strings.listJoin(filtro.regionesSeleccionadas(), ', ')}">kanto, johto</span>
+        </th:block>
+    </p>
+
+    <section class="rejilla" aria-label="Resultados">
+        <th:block th:each="p : ${pagina.contenido}">
+            <article th:replace="~{fragments/pokemon :: tarjeta(${p}, ${regionTema})}"></article>
+        </th:block>
+    </section>
+
+    <p th:if="${pagina.total == 0}" class="vacio">No hay Pokémon con esos filtros.</p>
+
+    <!-- Paginación: los enlaces conservan todos los filtros -->
+    <nav class="paginacion" aria-label="Páginas" th:if="${pagina.totalPaginas() > 1}">
+        <a th:if="${pagina.tieneAnterior()}" class="boton boton-secundario"
+           th:href="@{/pokemon(q=${filtro.q}, region=${filtro.regionesSeleccionadas()}, origen=${filtro.origenSeleccionado()}, tipo=${filtro.tipo},
+                     genero=${filtro.genero}, ataque=${filtro.ataque}, pagina=${pagina.numero - 1})}">← Anterior</a>
+        <span th:text="'Página ' + ${pagina.numero} + ' de ' + ${pagina.totalPaginas()}">Página 1 de 43</span>
+        <a th:if="${pagina.tieneSiguiente()}" class="boton boton-secundario"
+           th:href="@{/pokemon(q=${filtro.q}, region=${filtro.regionesSeleccionadas()}, origen=${filtro.origenSeleccionado()}, tipo=${filtro.tipo},
+                     genero=${filtro.genero}, ataque=${filtro.ataque}, pagina=${pagina.numero + 1})}">Siguiente →</a>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
