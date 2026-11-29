@@ -20,6 +20,13 @@
         <a th:href="@{/pokemon}" class="marca">PokeDexterity</a>
         <span class="tema-actual" th:if="${tema != null and tema != 'general'}"
               th:text="'Región: ' + ${#strings.capitalize(tema)}">Región: Kanto</span>
+        <!-- Música: solo si existe la pista del tema; nunca se reproduce sola -->
+        <th:block th:with="pista=${@musica.url(tema)}">
+            <th:block th:if="${pista != null}">
+                <audio id="musica" th:src="@{${pista}}" th:attr="data-pista=${tema}" loop preload="metadata"></audio>
+                <button type="button" id="boton-musica" class="boton-musica" aria-pressed="false">♪ Música: No</button>
+            </th:block>
+        </th:block>
         <nav aria-label="Principal">
             <ul class="menu">
                 <li><a th:href="@{/pokemon}">Pokédex</a></li>
@@ -38,7 +45,8 @@
 <footer th:fragment="pie" class="pie">
     Proyecto final · Bases de Datos I · Universidad El Bosque ·
     <a th:href="@{/estado}">Estado de la conexión</a> ·
-    Imágenes: <a href="https://github.com/PokeAPI/sprites">PokéAPI</a>
+    Imágenes: <a href="https://github.com/PokeAPI/sprites">PokéAPI</a> ·
+    Fuente: <a href="https://fontstruct.com/fontstructions/show/1297903/pokemon-gen-4-regular">Pokemon Gen 4</a> por parallaxish
 </footer>
 
 </body>
