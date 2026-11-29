@@ -21,6 +21,9 @@ nbproject/
 .DS_Store
 Thumbs.db
 
+# Música: archivos con derechos de autor, cada integrante la pone en su equipo
+/musica/
+
 # Respaldos locales de la base (pg_dump)
 *.backup
 backups/
