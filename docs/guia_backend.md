@@ -42,7 +42,7 @@ SELECT id_ataque, nombre       FROM ataque ORDER BY nombre;     -- 691: usar <da
 
 ## 3. Listado con búsqueda y filtros (formulario GET)
 
-Parámetros de la URL: `q` (nombre), `region` (puede repetirse), `tipo`, `genero`, `ataque`, `pagina`.
+Parámetros de la URL: `q` (nombre), `region` (puede repetirse), `origen` (región donde se introdujo: "originarios de"), `tipo`, `genero`, `ataque`, `pagina`.
 **Cada condición se agrega solo si el filtro viene con valor.** Con una lista vacía, `IN (:regiones)` genera SQL inválido, así que esa condición se omite.
 
 ```sql
@@ -54,6 +54,7 @@ WHERE 1 = 1
   -- si regiones: AND EXISTS (SELECT 1 FROM pokemon_region pr JOIN region r ON r.id_region = pr.id_region
   --                          WHERE pr.id_pokemon = p.id_pokemon AND r.slug IN (:regiones))
   -- si tipo:     AND EXISTS (SELECT 1 FROM pokemon_tipo pt WHERE pt.id_pokemon = p.id_pokemon AND pt.id_tipo = :tipo)
+  -- si origen:   AND p.id_region_origen = (SELECT r.id_region FROM region r WHERE r.slug = :origen)
   -- si genero:   AND p.id_genero = :genero
   -- si ataque:   AND EXISTS (SELECT 1 FROM pokemon_ataque pa WHERE pa.id_pokemon = p.id_pokemon AND pa.id_ataque = :ataque)
 ORDER BY v.numero_nacional
